@@ -15,7 +15,7 @@ See the `project page <https://github.com/skojaku/core-periphery-detection>`_ fo
 Installation
 ************
 
-Before installing this package, make sure that you have a **Python with version 3.6 or above**.
+Before installing this package, make sure that you have a **Python 3.9 or above**.
 
 pip is the most easiest way to install:
 
@@ -41,10 +41,7 @@ This package is under active development. If you have issues and feature request
 
 Examples
 **********
-- `Example 1 (Detection of core-periphery structure) <https://github.com/skojaku/core-periphery-detection/blob/master/notebooks/example1.ipynb>`_
-- `Example 2 (Statistical test) <https://github.com/skojaku/core-periphery-detection/blob/master/notebooks/example2.ipynb>`_
-- `Example 3 (Case study: Pilitical blog network <https://github.com/skojaku/core-periphery-detection/blob/master/notebooks/example3.ipynb>`_
-- `Example 4 (Case study: Airport network) <https://github.com/skojaku/core-periphery-detection/blob/master/notebooks/example4.ipynb>`_
+- `How to use cpnet <https://github.com/skojaku/core-periphery-detection/blob/master/examples/How_to_use_cpnet.ipynb>`_
 
 
 Indices and tables

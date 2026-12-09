@@ -31,6 +31,8 @@ def erdos_renyi(G):
 
 
 def sampling(G, cpa, sfunc, null_model):
+    # Work on a copy so that the algorithm passed by the user keeps its state.
+    cpa = copy.deepcopy(cpa)
     Gr = null_model(G)
     Ar = sparse.csr_matrix(nx.adjacency_matrix(Gr))
     cpa.detect(Ar)
@@ -48,9 +50,10 @@ def qstest(
     null_model=config_model,
     sfunc=sz_n,
     num_of_rand_net=100,
-    q_tilde=[],
-    s_tilde=[],
-    **params
+    q_tilde=None,
+    s_tilde=None,
+    n_jobs=1,
+    num_of_thread=None,
 ):
     """(q,s)-test for core-periphery structure.
 
@@ -70,14 +73,16 @@ def qstest(
     :type null_model: func, optional
     :param sfunc: Size function that calculates the size of a community, defaults to sz_n
     :type sfunc: func, optional
-    :param num_of_thread: Number of threads, defaults to 4
-    :type num_of_thread: int, optional
-    :param num_of_rand_net: Number of random networks, defaults to 300
+    :param num_of_rand_net: Number of random networks, defaults to 100
     :type num_of_rand_net: int, optional
-    :param q_tilde: pre-computed sampled of strength q of core-periphery structure, defaults to []
+    :param q_tilde: pre-computed sample of strength q of core-periphery structure, defaults to None
     :type q_tilde: list, optional
-    :param s_tilde: pre-computed sample of the size of a core-periphery pair, defaults to []
+    :param s_tilde: pre-computed sample of the size of a core-periphery pair, defaults to None
     :type s_tilde: list, optional
+    :param n_jobs: Number of processes used to detect core-periphery structure in the random networks (joblib convention; -1 uses all CPUs), defaults to 1
+    :type n_jobs: int, optional
+    :param num_of_thread: Deprecated alias of n_jobs
+    :type num_of_thread: int, optional
 
     .. highlight:: python
     .. code-block:: python
@@ -90,8 +95,13 @@ def qstest(
         >>> sig_pair_id, sig_coreness, significance, p_values = cpnet.qstest(pair_id, coreness, G, km)
     """
 
-    if "num_of_thread" in params:
-        warnings.warn("'num_of_thread keyword' is duplicated due to a compatibility issue with numba. Only one CPU will be used.")
+    if num_of_thread is not None:
+        warnings.warn(
+            "'num_of_thread' is deprecated. Use 'n_jobs' instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        n_jobs = num_of_thread
 
     A = nx.adjacency_matrix(G)
     nodelabels = G.nodes()
@@ -103,10 +113,17 @@ def qstest(
     C = len(q)
     alpha_corrected = 1.0 - (1.0 - significance_level) ** (1.0 / float(C))
 
-    if len(q_tilde) == 0:
-        results = []
-        for _ in tqdm(range(num_of_rand_net)):
-            results+=[sampling(G, cpa, sfunc, null_model)]
+    if q_tilde is None or s_tilde is None or len(q_tilde) == 0:
+        if n_jobs == 1:
+            results = [
+                sampling(G, cpa, sfunc, null_model)
+                for _ in tqdm(range(num_of_rand_net))
+            ]
+        else:
+            results = Parallel(n_jobs=n_jobs)(
+                delayed(sampling)(G, cpa, sfunc, null_model)
+                for _ in range(num_of_rand_net)
+            )
         if isinstance(results[0]["q"], list):
             q_tilde = np.array(sum([res["q"] for res in results], []))
         else:

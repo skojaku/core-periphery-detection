@@ -93,13 +93,14 @@ In this test, one generate many randomized networks and detect core-periphery st
 To carry out the statistical test, run
 
 ```python
-sig_c, sig_x, significant, p_values = cpnet.qstest(c, x, G, algorithm, significance_level = 0.05, num_of_thread = 4)
+sig_c, sig_x, significant, p_values = cpnet.qstest(c, x, G, algorithm, significance_level = 0.05, num_of_rand_net = 100, n_jobs = 4)
 ```
 - `c` and `x` are the core-periphery pairs in question that will be tested by the statistical test
 - `G` is the graph object (Networkx.Graph)
 - `algorithm` is the algorithm that you used to get `c` and `x`
 - `significance_level` is the significance level. (Optional; default is 0.05)
-- `num_of_thread` Number of threads to perform the statistical test (Optional; default is 4)
+- `num_of_rand_net` is the number of randomized networks (Optional; default is 100)
+- `n_jobs` is the number of processes used to detect core-periphery structure in the randomized networks (Optional; default is 1; -1 uses all CPUs). `num_of_thread` is a deprecated alias.
 - `sig_c` and `sig_x` are dict objects taking node names as its keys. The values of the dict objects are the same as the `c` and `x` but `None` for the nodes belonging to the insignificant core-periphery pairs.
 - `significant` is a boolean list, where `significant[k]=True` or `significant[k]=False` indicates that the k-th core-periphery pair is significant or insignificant, respectively.
 - `p_values` is a float list, where `p_values[k]` is the p-value for the k-th core-periphery pair under a null model (default is the configuration model).
@@ -131,19 +132,19 @@ sig_c, sig_x, significant, p_values = cpnet.qstest(
 `cpnet` implements a drawing function based on networkx.
 
 ```python
-ax, pos = cpnet.draw(G, c, x, ax, max_group_num = None, draw_edge=False, draw_nodes_kwd={}, draw_edges_kwd={}, draw_labels_kwd={})
+ax, pos = cpnet.draw(G, c, x, ax, max_group_num = None, draw_edge=True, draw_nodes_kwd={}, draw_edges_kwd={}, draw_labels_kwd={})
 ```
 - `G` is the graph object (Networkx.Graph)
 - `c` and `x` are the core-periphery pairs
 - `ax` is the matplotlib axis
 - `max_group_num`: The top `max_group_num` largest groups will be drawn.
-- `draw_edge` is a boolean (Optional; Default False). Set `draw_edge = True` not to draw the edges (recommended if the network is large)
+- `draw_edge` is a boolean (Optional; Default True). Set `draw_edge = False` not to draw the edges (recommended if the network is large)
 - `draw_nodes_kwd={}`, `draw_edges_kwd={}`, and `draw_labels_kwd={}` are the keywords that are passed to networkx.draw_network_nodes, networkx.draw_network_edges, and networkx.draw_network_labels, respectively (see the [networkx documentation](https://networkx.github.io/documentation/stable/reference/drawing.html)). Useful when refining the figure.
 - `pos` is a dict object. The keys are the node ids given by G.nodes(). The values are tuples (x, y) indicating the positions of nodes.
 - See the [code](cpnet/utils.py) for other parameters.
 
 
-The drawing functions are demonstrated in the example notebook. See
+The drawing functions are demonstrated in the [example notebook](examples/How_to_use_cpnet.ipynb).
 
 # Examples
 - [How to use `cpnet`](examples/How_to_use_cpnet.ipynb), [Google Colab version](https://colab.research.google.com/github/skojaku/core-periphery-detection/blob/master/examples/How_to_use_cpnet.ipynb)

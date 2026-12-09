@@ -1,5 +1,6 @@
 # Release data
 __author__ = "Sadamori Kojaku"
+__version__ = "0.0.21"
 
 from .BE import *
 from .CPAlgorithm import *
