@@ -201,7 +201,7 @@ def _score_(A_indptr, A_indices, A_data, _c, num_nodes, alpha=0.5):
 
 def _louvain_(A):
     N = A.shape[0]
-    C = sparse.diags(np.ones(N))
+    C = sparse.diags(np.ones(N), format="csr")
     newA = A
     Ct = C.copy()
     prev_size = N
@@ -231,7 +231,7 @@ def _louvain_(A):
         if Qt > Qbest:
             C = Ct
             Qbest = Qt
-    cids = np.array((Ct @ sparse.diags(np.arange(Ct.shape[1]))).sum(axis=1)).reshape(-1)
+    cids = np.array((Ct @ sparse.diags(np.arange(Ct.shape[1]), dtype=np.float64)).sum(axis=1)).reshape(-1)
     _, cids = np.unique(cids, return_inverse=True)
 
     return cids

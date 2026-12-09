@@ -22,7 +22,7 @@ net = sparse.csc_matrix(
 )
 
 # Extract the largest connected component
-G = nx.from_scipy_sparse_matrix(net)
+G = nx.from_scipy_sparse_array(net)
 node_set = sorted(nx.connected_components(G), key=len, reverse=True)[0]
 G = G.subgraph(node_set)
 node_table = node_table.iloc[np.array(list(node_set)), :]

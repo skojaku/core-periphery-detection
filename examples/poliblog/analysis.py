@@ -1,6 +1,6 @@
 # %%
-%load_ext autoreload
-%autoreload 2
+# %load_ext autoreload
+# %autoreload 2
 
 import sys
 
@@ -17,7 +17,7 @@ import cpnet
 # %%
 net = sparse.load_npz("net.npz")
 node_table = pd.read_csv("node.csv", sep="\t").rename(columns={"Unnamed: 0": "id"})
-G = nx.from_scipy_sparse_matrix(net)
+G = nx.from_scipy_sparse_array(net)
 # %%
 
 def calc_nmi(y, ypred):

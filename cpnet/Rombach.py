@@ -151,7 +151,7 @@ class SimAlg(Annealer):
 
         x = self.corevector(od, self.alpha, self.beta)
 
-        return -np.asscalar(np.dot(x.T * self.A, x)[0, 0])
+        return -float(np.dot(x.T * self.A, x)[0, 0])
 
     def corevector(self, x, alpha, beta):
         N = len(x)

@@ -89,9 +89,6 @@ class KM_ER(CPAlgorithm):
         Q, qs = _score_(A.indptr, A.indices, A.data, c, x, num_nodes, self.alpha)
         return qs
 
-    def significance(self):
-        return self.pvalues
-
 
 @numba.jit(nopython=True, cache=True)
 def _label_switching_(A_indptr, A_indices, A_data, num_nodes, alpha=0.5, itnum_max=50):
