@@ -1,5 +1,4 @@
 # A Python package for detecting core-periphery structure in networks
-[![Build Status](https://travis-ci.org/skojaku/core-periphery-detection.svg?branch=master)](https://travis-ci.org/skojaku/core-periphery-detection)
 ![.github/workflows/main.yml](https://github.com/skojaku/core-periphery-detection/workflows/.github/workflows/main.yml/badge.svg?branch=master)
 
 This package contains algorithms for detecting core-periphery structure in networks.
@@ -16,7 +15,7 @@ All algorithms are implemented in Python, with speed accelerations by numba, and
 
 # Installation
 
-Before installing this package, make sure that you have a **Python with version 3.6, 3.7, 3.8, and 3.9 
+Before installing this package, make sure that you have a **Python 3.9 or later** (tested on 3.9–3.12 with NumPy 2.x and NetworkX 3.x).
 
 `pip` is the most easiest way to install:
 

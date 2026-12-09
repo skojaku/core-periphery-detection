@@ -11,32 +11,40 @@ import seaborn as sns
 from scipy import sparse
 
 def to_adjacency_matrix(net):
+    """Convert a graph to a csr adjacency matrix and its node labels.
+
+    :param net: networkx graph, scipy sparse matrix, or numpy array
+    :return: (adjacency matrix in csr format, node labels)
+    """
     if sparse.issparse(net):
-        if type(net) == "scipy.sparse.csr.csr_matrix":
-            return net
         return sparse.csr_matrix(net, dtype=np.float64), np.arange(net.shape[0])
-    elif "networkx" in "%s" % type(net):
+    elif isinstance(net, nx.Graph):
         return (
             sparse.csr_matrix(nx.adjacency_matrix(net), dtype=np.float64),
             net.nodes(),
         )
-    elif "numpy.ndarray" == type(net):
+    elif isinstance(net, np.ndarray):
         return sparse.csr_matrix(net, dtype=np.float64), np.arange(net.shape[0])
+    raise TypeError(
+        "Unsupported graph type %s: use networkx.Graph, scipy sparse matrix or numpy.ndarray"
+        % type(net)
+    )
 
 
 def to_nxgraph(net):
     if sparse.issparse(net):
-        return nx.from_scipy_sparse_matrix(net)
-    elif "networkx" in "%s" % type(net):
+        return nx.from_scipy_sparse_array(net)
+    elif isinstance(net, nx.Graph):
         return net
-    elif "numpy.ndarray" == type(net):
+    elif isinstance(net, np.ndarray):
         return nx.from_numpy_array(net)
+    raise TypeError("Unsupported graph type %s" % type(net))
 
 
 def set_node_colors(c, x, cmap, colored_nodes):
 
-    node_colors = defaultdict(lambda x: "#8d8d8d")
-    node_edge_colors = defaultdict(lambda x: "#4d4d4d")
+    node_colors = defaultdict(lambda: "#8d8d8d")
+    node_edge_colors = defaultdict(lambda: "#4d4d4d")
 
     cnt = Counter([c[d] for d in colored_nodes])
     num_groups = len(cnt)
@@ -204,7 +212,8 @@ def draw(
 
 def draw_interactive(G, c, x, hover_text=None, node_size=10.0, pos=None, cmap=None):
 
-    node_colors, node_edge_colors = set_node_colors(G, c, x, cmap)
+    colored_nodes, _, _ = classify_nodes(G, c, x)
+    node_colors, node_edge_colors = set_node_colors(c, x, cmap, colored_nodes)
 
     if pos is None:
         pos = nx.spring_layout(G)
@@ -251,9 +260,9 @@ def draw_interactive(G, c, x, hover_text=None, node_size=10.0, pos=None, cmap=No
             hoverlabel=dict(namelength=0),
             hovertemplate="%{hovertext}",
             marker={
-                "color": node_colors,
+                "color": [node_colors[d] for d in nodelist],
                 "sizeref": 1.0 / node_size,
-                "line": {"color": node_edge_colors, "width": 1},
+                "line": {"color": [node_edge_colors[d] for d in nodelist], "width": 1},
             },
             mode="markers",
         ),

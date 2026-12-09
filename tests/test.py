@@ -30,6 +30,8 @@ class TestCalc(unittest.TestCase):
             cpnet.KM_ER(),
             cpnet.KM_config(),
             cpnet.Surprise(),
+            cpnet.MINRES(),
+            cpnet.Divisive(),
         ]
         stream_handler = logging.StreamHandler(sys.stdout)
         logger.addHandler(stream_handler)
@@ -59,6 +61,31 @@ class TestCalc(unittest.TestCase):
             sig_pair_id, sig_coreness, significance, p_values = cpnet.qstest(
                 pair_id, coreness, self.G, model
             )
+
+    def test_input_types(self):
+        A = nx.to_numpy_array(self.G)
+        for graph in [A, sparse.csr_matrix(A)]:
+            model = cpnet.KM_config()
+            model.detect(graph)
+            self.assertEqual(len(model.get_pair_id()), A.shape[0])
+
+    def test_unsupported_input(self):
+        with self.assertRaises(TypeError):
+            cpnet.KM_config().detect([[0, 1], [1, 0]])
+
+    def test_draw(self):
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        model = cpnet.KM_config()
+        model.detect(self.G)
+        c, x = model.get_pair_id(), model.get_coreness()
+        _, ax = plt.subplots()
+        cpnet.draw(self.G, c, x, ax)
+        plt.close("all")
+        cpnet.draw_interactive(self.G, c, x)
 
 
 if __name__ == "__main__":
