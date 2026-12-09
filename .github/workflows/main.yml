@@ -2,9 +2,9 @@ on: [push, pull_request]
 jobs:
   build_test_publish:
     name: "Build & Test"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
-      max-parallel: 1
+      fail-fast: false
       matrix:
         python-version: ["3.9", "3.10", "3.11", "3.12"]
     steps:
